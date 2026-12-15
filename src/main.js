@@ -245,7 +245,7 @@ const clock=new THREE.Clock();
 const cameraOffset=new THREE.Vector3(0,7,12);
 function animate(){
  requestAnimationFrame(animate);
- const t=clock.getElapsedTime(), dt=Math.min(clock.getDelta(),.04);
+ const dt=Math.min(clock.getDelta(),.04), t=clock.elapsedTime;
  const player=characters[active];
  let dx=0,dz=0;
  if(keys.has('w')||keys.has('arrowup')||touchMove.has('forward'))dz-=1;
