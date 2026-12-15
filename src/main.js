@@ -1,5 +1,21 @@
 import * as THREE from 'three';
-import { CapsuleGeometry } from 'three/examples/jsm/geometries/CapsuleGeometry.js';
+// Local capsule geometry: avoids relying on an addon path that is absent in Three.js 0.160.x.
+class CapsuleGeometry extends THREE.LatheGeometry {
+  constructor(radius, length, capSegments = 6, radialSegments = 12) {
+    const points = [];
+    const half = length / 2;
+    for (let i = 0; i <= capSegments; i++) {
+      const a = (i / capSegments) * Math.PI / 2;
+      points.push(new THREE.Vector2(radius * Math.sin(a), -half - radius * Math.cos(a)));
+    }
+    points.push(new THREE.Vector2(radius, half));
+    for (let i = 1; i <= capSegments; i++) {
+      const a = (i / capSegments) * Math.PI / 2;
+      points.push(new THREE.Vector2(radius * Math.cos(a), half + radius * Math.sin(a)));
+    }
+    super(points, radialSegments);
+  }
+}
 import './style.css';
 
 const root = document.querySelector('#game-root');
