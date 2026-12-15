@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CapsuleGeometry } from 'three/examples/jsm/geometries/CapsuleGeometry.js';
 import './style.css';
 
 const root = document.querySelector('#game-root');
@@ -114,11 +115,11 @@ function makeCharacter(index){
   const cloth=mat(index===2?'#17191d':p.cap,.9);
   const smooth=(geo,m,x,y,z,parent=group)=>{const o=mesh(geo,m,x,y,z,parent);o.geometry.computeVertexNormals();return o};
   const ell=(m,x,y,z,sx,sy,sz,parent=group)=>{const o=sphere(1,m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
-  const limb=(m,x,y,z,r1,r2,len,parent=group)=>smooth(new THREE.CapsuleGeometry(r1,len,6,12),m,x,y,z,parent);
+  const limb=(m,x,y,z,r1,r2,len,parent=group)=>smooth(new CapsuleGeometry(r1,len,6,12),m,x,y,z,parent);
   // Rounded tunic and layered lower garment.
-  const torso=smooth(new THREE.CapsuleGeometry(.48,.72,8,16),shirt,0,1.25,0);
+  const torso=smooth(new CapsuleGeometry(.48,.72,8,16),shirt,0,1.25,0);
   const hem=smooth(new THREE.CylinderGeometry(.52,.62,.25,32),shirt,0,.72,0); hem.scale.z=.72;
-  smooth(new THREE.CapsuleGeometry(.38,.56,6,14),pants,0,.34,-.015);
+  smooth(new CapsuleGeometry(.38,.56,6,14),pants,0,.34,-.015);
   // Neck, head, ears and soft anime face.
   limb(skin,0,1.98,0,.14,.18,.18);
   ell(skin,0,2.42,.025,.39,.47,.34);
@@ -129,7 +130,7 @@ function makeCharacter(index){
     ell(iris,side*.145,2.475,.357,.052,.083,.025);
     ell(dark,side*.145,2.47,.377,.027,.052,.014);
     ell(eyeWhite,side*.125,2.515,.391,.018,.023,.01);
-    const brow=smooth(new THREE.CapsuleGeometry(.025,.105,4,8),dark,side*.145,2.655,.326);
+    const brow=smooth(new CapsuleGeometry(.025,.105,4,8),dark,side*.145,2.655,.326);
     brow.rotation.z=side*-.12;
   }
   ell(mat('#c77d70'),0,2.34,.361,.035,.045,.025);
