@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { CapsuleGeometry } from 'three/addons/geometries/CapsuleGeometry.js';
 import './style.css';
 
 const root = document.querySelector('#game-root');
