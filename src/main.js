@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CapsuleGeometry } from 'three/addons/geometries/CapsuleGeometry.js';
 import './style.css';
 
 const root = document.querySelector('#game-root');
@@ -109,7 +110,7 @@ const palette=[{shirt:'#1b6e73',cap:'#e9e1c9',skin:'#d99d76'},{shirt:'#a65d3e',c
 function makeCharacter(index){
   const group=new THREE.Group(); scene.add(group);
   const p=palette[index], shirt=mat(p.shirt), skin=mat(p.skin), pants=mat('#263c4a'), cloth=mat(p.cap);
-  const torso=mesh(new THREE.CapsuleGeometry(.48,.8,5,12),shirt,0,1.35,0,group);
+  const torso=mesh(new CapsuleGeometry(.48,.8,5,12),shirt,0,1.35,0,group);
   sphere(.36,skin,0,2.35,0,group);
   if(index===2){
     const hood=sphere(.43,mat('#17191d'),0,2.48,-.05,group); hood.scale.set(1.02,1.13,1.03);
@@ -120,8 +121,8 @@ function makeCharacter(index){
     if(index===0) for(let n=0;n<5;n++) sphere(.045,mat('#30251f'),-.23+n*.11,2.68,.22,group);
   }
   for(const side of [-1,1]){
-    const arm=mesh(new THREE.CapsuleGeometry(.14,.58,4,8),shirt,side*.58,1.48,0,group); arm.rotation.z=side*.22;
-    mesh(new THREE.CapsuleGeometry(.17,.48,4,8),pants,side*.23,.48,0,group);
+    const arm=mesh(new CapsuleGeometry(.14,.58,4,8),shirt,side*.58,1.48,0,group); arm.rotation.z=side*.22;
+    mesh(new CapsuleGeometry(.17,.48,4,8),pants,side*.23,.48,0,group);
     sphere(.17,mat('#302c2a'),side*.23,.17,.06,group);
     sphere(.055,mat('#ffffff'),side*.13,2.4,.315,group);
     sphere(.027,mat('#29221f'),side*.13,2.4,.36,group);
