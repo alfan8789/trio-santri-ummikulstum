@@ -117,7 +117,7 @@ function makeCharacter(index){
   const ell=(m,x,y,z,sx,sy,sz,parent=group)=>{const o=sphere(1,m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
   const limb=(m,x,y,z,r1,r2,len,parent=group)=>smooth(new THREE.CapsuleGeometry(r1,len,6,12),m,x,y,z,parent);
   // Rounded tunic and layered lower garment.
-  smooth(new THREE.CapsuleGeometry(.48,.72,8,16),shirt,0,1.25,0);
+  const torso=smooth(new THREE.CapsuleGeometry(.48,.72,8,16),shirt,0,1.25,0);
   const hem=smooth(new THREE.CylinderGeometry(.52,.62,.25,32),shirt,0,.72,0); hem.scale.z=.72;
   smooth(new THREE.CapsuleGeometry(.38,.56,6,14),pants,0,.34,-.015);
   // Neck, head, ears and soft anime face.
@@ -137,14 +137,15 @@ function makeCharacter(index){
   const mouth=smooth(new THREE.TorusGeometry(.065,.012,8,20,Math.PI),dark,0,2.255,.347);
   mouth.rotation.z=Math.PI;
   // Sleeves, arms and hands: rounded forms, not block geometry.
+  const arms=[],legs=[];
   for(const side of [-1,1]){
     const upper=limb(shirt,side*.55,1.38,.005,.145,.39,.25);
-    upper.rotation.z=side*-.34;
+    upper.rotation.z=side*-.34; arms.push({mesh:upper,side,phase:0});
     const fore=limb(shirt,side*.68,1.02,.075,.12,.29,.18);
-    fore.rotation.z=side*-.12;
+    fore.rotation.z=side*-.12; arms.push({mesh:fore,side,phase:Math.PI});
     ell(skin,side*.69,.79,.105,.12,.13,.12);
     const leg=limb(pants,side*.22,.37,0,.17,.31,.17);
-    leg.rotation.z=side*.025;
+    leg.rotation.z=side*.025; legs.push({mesh:leg,side});
     smooth(new THREE.SphereGeometry(1,20,14),shoe,side*.22,.13,.11).scale.set(.19,.12,.31);
   }
   if(index===0){
@@ -184,7 +185,7 @@ function makeCharacter(index){
     ell(mat('#c77d70'),0,2.34,.395,.03,.04,.018);
     smooth(new THREE.TorusGeometry(.055,.01,8,18,Math.PI),dark,0,2.255,.39).rotation.z=Math.PI;
   }
-  group.userData={index};
+  group.userData={index,torso,arms,legs};
   group.position.set(index*1.5,0,8+index);
   return group;
 }
@@ -240,13 +241,17 @@ function animate(){
    const len=Math.hypot(dx,dz);dx/=len;dz/=len;
    player.position.x+=dx*8*dt;player.position.z+=dz*8*dt;
    player.rotation.y=Math.atan2(dx,dz);
-   player.userData.torso.position.y=1.35+Math.sin(t*12)*.055;
- }else player.userData.torso.position.y=1.35;
+
+ }
  player.position.x=THREE.MathUtils.clamp(player.position.x,-39,39);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-38,39);
  velocityY-=19*dt;player.position.y+=velocityY*dt;
  if(player.position.y<=0){player.position.y=0;velocityY=0;grounded=true}
  player.rotation.z=moving?Math.sin(t*12)*.035:0;
+ const gait=moving?Math.sin(t*11):0;
+ player.userData.torso.position.y=1.25+(moving?Math.abs(gait)*.045:Math.sin(t*2)*.012);
+ player.userData.arms.forEach(a=>{a.mesh.rotation.x=(moving?gait*.48:Math.sin(t*1.8)*.025)*(a.side===1?1:-1);});
+ player.userData.legs.forEach(l=>{l.mesh.rotation.x=moving?gait*.52*(l.side===1?-1:1):0;});
  const target=player.position.clone().add(new THREE.Vector3(0,2,0));
  const desired=target.clone().add(cameraOffset);
  camera.position.lerp(desired,1-Math.pow(.001,dt));
