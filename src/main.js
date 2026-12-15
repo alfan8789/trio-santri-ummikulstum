@@ -109,25 +109,84 @@ for(let i=0;i<7;i++){
 const palette=[{shirt:'#1b6e73',cap:'#e9e1c9',skin:'#d99d76'},{shirt:'#a65d3e',cap:'#e9e1c9',skin:'#d99d76'},{shirt:'#754a83',cap:'#17191d',skin:'#d99d76'}];
 function makeCharacter(index){
   const group=new THREE.Group(); scene.add(group);
-  const p=palette[index], shirt=mat(p.shirt), skin=mat(p.skin), pants=mat('#263c4a'), cloth=mat(p.cap);
-  const torso=mesh(new CapsuleGeometry(.48,.8,5,12),shirt,0,1.35,0,group);
-  sphere(.36,skin,0,2.35,0,group);
-  if(index===2){
-    const hood=sphere(.43,mat('#17191d'),0,2.48,-.05,group); hood.scale.set(1.02,1.13,1.03);
-    box(.62,.62,.42,mat('#17191d'),0,2.12,.02,group);
-  } else {
-    const cap=cylinder(.35,.38,.22,cloth,0,2.72,0,24,group);
-    box(.76,.12,.74,cloth,0,2.61,0,group);
-    if(index===0) for(let n=0;n<5;n++) sphere(.045,mat('#30251f'),-.23+n*.11,2.68,.22,group);
-  }
+  const p=palette[index];
+  const skin=mat(p.skin,.72), shirt=mat(p.shirt,.78), pants=mat(index===2?'#292b39':'#263c4a');
+  const dark=mat('#241d1b'), eyeWhite=mat('#fffdf7'), iris=mat('#382a27'), shoe=mat('#282a2b');
+  const cloth=mat(index===2?'#17191d':p.cap,.9);
+  const smooth=(geo,m,x,y,z,parent=group)=>{const o=mesh(geo,m,x,y,z,parent);o.geometry.computeVertexNormals();return o};
+  const ell=(m,x,y,z,sx,sy,sz,parent=group)=>{const o=sphere(1,m,x,y,z,parent);o.scale.set(sx,sy,sz);return o};
+  const limb=(m,x,y,z,r1,r2,len,parent=group)=>smooth(new THREE.CapsuleGeometry(r1,len,6,12),m,x,y,z,parent);
+  // Rounded tunic and layered lower garment.
+  smooth(new THREE.CapsuleGeometry(.48,.72,8,16),shirt,0,1.25,0);
+  const hem=smooth(new THREE.CylinderGeometry(.52,.62,.25,32),shirt,0,.72,0); hem.scale.z=.72;
+  smooth(new THREE.CapsuleGeometry(.38,.56,6,14),pants,0,.34,-.015);
+  // Neck, head, ears and soft anime face.
+  limb(skin,0,1.98,0,.14,.18,.18);
+  ell(skin,0,2.42,.025,.39,.47,.34);
+  for(const side of [-1,1]) ell(skin,side*.385,2.42,0,.075,.12,.09);
+  // Large expressive eyes with highlights, brows and a small nose.
   for(const side of [-1,1]){
-    const arm=mesh(new CapsuleGeometry(.14,.58,4,8),shirt,side*.58,1.48,0,group); arm.rotation.z=side*.22;
-    mesh(new CapsuleGeometry(.17,.48,4,8),pants,side*.23,.48,0,group);
-    sphere(.17,mat('#302c2a'),side*.23,.17,.06,group);
-    sphere(.055,mat('#ffffff'),side*.13,2.4,.315,group);
-    sphere(.027,mat('#29221f'),side*.13,2.4,.36,group);
+    ell(eyeWhite,side*.145,2.48,.326,.092,.125,.035);
+    ell(iris,side*.145,2.475,.357,.052,.083,.025);
+    ell(dark,side*.145,2.47,.377,.027,.052,.014);
+    ell(eyeWhite,side*.125,2.515,.391,.018,.023,.01);
+    const brow=smooth(new THREE.CapsuleGeometry(.025,.105,4,8),dark,side*.145,2.655,.326);
+    brow.rotation.z=side*-.12;
   }
-  group.userData={torso,index}; group.position.set(index*1.5,0,8+index); return group;
+  ell(mat('#c77d70'),0,2.34,.361,.035,.045,.025);
+  const mouth=smooth(new THREE.TorusGeometry(.065,.012,8,20,Math.PI),dark,0,2.255,.347);
+  mouth.rotation.z=Math.PI;
+  // Sleeves, arms and hands: rounded forms, not block geometry.
+  for(const side of [-1,1]){
+    const upper=limb(shirt,side*.55,1.38,.005,.145,.39,.25);
+    upper.rotation.z=side*-.34;
+    const fore=limb(shirt,side*.68,1.02,.075,.12,.29,.18);
+    fore.rotation.z=side*-.12;
+    ell(skin,side*.69,.79,.105,.12,.13,.12);
+    const leg=limb(pants,side*.22,.37,0,.17,.31,.17);
+    leg.rotation.z=side*.025;
+    smooth(new THREE.SphereGeometry(1,20,14),shoe,side*.22,.13,.11).scale.set(.19,.12,.31);
+  }
+  if(index===0){
+    // Dzakir: short, softly curled dark hair with individual curls.
+    ell(dark,0,2.75,-.025,.405,.24,.35);
+    for(let n=0;n<9;n++){
+      const a=Math.PI+(n/8)*Math.PI;
+      ell(dark,Math.cos(a)*.34,2.72+Math.sin(a)*.16,.015,.105,.12,.12);
+    }
+    for(let n=0;n<5;n++) ell(dark,-.22+n*.11,2.83,.12,.09,.1,.11);
+    // Simple modest collar detail.
+    smooth(new THREE.TorusGeometry(.17,.025,8,24),materials.gold,0,1.82,.02).rotation.x=Math.PI/2;
+  }else if(index===1){
+    // Rubia: straight dark hair framing the sides of the face.
+    ell(dark,0,2.75,-.095,.41,.24,.34);
+    for(const side of [-1,1]){
+      const lock=limb(dark,side*.36,2.37,-.035,.105,.38,.12);
+      lock.rotation.z=side*-.04;
+    }
+    ell(dark,0,2.64,.12,.39,.16,.22);
+    // Neat tunic placket.
+    box(.055,.58,.035,materials.gold,0,1.32,.445);
+  }else{
+    // Zianka: black hijab hood and flowing shoulder drape.
+    ell(cloth,0,2.55,-.07,.46,.57,.39);
+    ell(cloth,0,2.08,-.015,.47,.38,.31);
+    const drape=smooth(new THREE.SphereGeometry(1,28,20),cloth,0,1.72,-.015);
+    drape.scale.set(.58,.55,.38);
+    ell(skin,0,2.43,.275,.29,.34,.12);
+    // Rebuild visible face details in front of the hijab opening.
+    for(const side of [-1,1]){
+      ell(eyeWhite,side*.12,2.48,.378,.075,.105,.025);
+      ell(iris,side*.12,2.475,.4,.041,.07,.018);
+      ell(dark,side*.12,2.47,.416,.022,.045,.01);
+      ell(eyeWhite,side*.105,2.5,.431,.014,.018,.008);
+    }
+    ell(mat('#c77d70'),0,2.34,.395,.03,.04,.018);
+    smooth(new THREE.TorusGeometry(.055,.01,8,18,Math.PI),dark,0,2.255,.39).rotation.z=Math.PI;
+  }
+  group.userData={index};
+  group.position.set(index*1.5,0,8+index);
+  return group;
 }
 const characters=[0,1,2].map(makeCharacter);
 let active=0; characters.forEach((c,i)=>c.visible=i===0);
